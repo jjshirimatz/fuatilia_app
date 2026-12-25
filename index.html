@@ -1,60 +1,439 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#151831"><title>Quiz Master</title><style>
-*{box-sizing:border-box}body{--bg:#101329;--panel:#202541;--ink:#f6f7ff;--muted:#b5bdd7;--accent:#7661e9;--line:#414865;margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}body.light{--bg:#f3f4fb;--panel:#fff;--ink:#20233c;--muted:#535d78;--accent:#5943c7;--line:#d4d8e8}main{max-width:620px;margin:auto;padding:24px 18px 110px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:26px}h2{font-size:23px}small,p{color:var(--muted);line-height:1.55}button,select,input{font:inherit}button,select{min-height:48px;border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);background:var(--panel)}button{cursor:pointer;text-align:left}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #eab54b;outline-offset:3px}button:disabled{cursor:default;opacity:.85}.primary{background:var(--accent);color:white;border:0;text-align:center;font-weight:700;width:100%}.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin:12px 0}.hero{background:linear-gradient(135deg,#6248d8,#4432a6);color:white;border:0}.hero p{color:#eeeaff}.hero button{background:white;color:#4432a6}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{min-height:112px;display:flex;flex-direction:column;gap:8px}.emoji{font-size:28px}.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}.stats strong{display:block;font-size:25px}.stats small{font-size:12px}nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom));gap:4px}nav button{border:0;background:transparent;text-align:center;flex:1;max-width:150px;font-size:12px}nav button span{display:block;font-size:22px}nav button.active{color:var(--ink);background:var(--bg)}.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:14px 0}.bar div{height:100%;background:var(--accent)}.options{display:grid;gap:10px;margin:20px 0}.options button{width:100%;min-height:60px}.correct{background:#176341!important;color:white!important}.wrong{background:#9d303e!important;color:white!important}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stack{display:grid;gap:12px}.muted{color:var(--muted)}a{color:var(--ink)}[hidden]{display:none!important}label{display:block;margin:12px 0}select{width:100%}.notice{border-left:4px solid var(--accent);padding:12px;margin:12px 0;background:var(--panel)}@media(prefers-reduced-motion:no-preference){button{transition:background .15s}} </style></head><body><main><header><h1>🧠 Quiz Master</h1><button id="lang" aria-label="Change language">SW</button></header><div id="app"></div></main><nav id="nav"></nav><script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#151831">
+  <title>Quiz Master</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      --bg:#101329;--panel:#202541;--ink:#f6f7ff;--muted:#b5bdd7;
+      --accent:#7661e9;--line:#414865;
+      margin:0;background:var(--bg);color:var(--ink);
+      font:16px system-ui,-apple-system,sans-serif;
+      -webkit-tap-highlight-color:transparent
+    }
+    body.light{
+      --bg:#f3f4fb;--panel:#fff;--ink:#20233c;--muted:#535d78;
+      --accent:#5943c7;--line:#d4d8e8
+    }
+    main{max-width:620px;margin:auto;padding:24px 18px 110px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+    h1,h2,h3,p{margin:0 0 12px}
+    h1{font-size:26px}h2{font-size:23px}
+    small,p{color:var(--muted);line-height:1.55}
+    button,select,input{font:inherit}
+    button,select{
+      min-height:48px;border:1px solid var(--line);border-radius:14px;
+      padding:12px;color:var(--ink);background:var(--panel)
+    }
+    button{cursor:pointer;text-align:left}
+    button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #eab54b;outline-offset:3px}
+    button:disabled{cursor:default;opacity:.88}
+    .primary{background:var(--accent);color:white;border:0;text-align:center;font-weight:700;width:100%}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin:12px 0}
+    .hero{background:linear-gradient(135deg,#6248d8,#4432a6);color:white;border:0}
+    .hero p{color:#eeeaff}
+    .hero button{background:white;color:#4432a6}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .tile{min-height:112px;display:flex;flex-direction:column;gap:8px}
+    .emoji{font-size:28px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}
+    .stats strong{display:block;font-size:24px}
+    .stats small{font-size:12px}
+    #clock{font-variant-numeric:tabular-nums;min-width:44px;text-align:right;font-size:18px}
+    nav{
+      position:fixed;bottom:0;left:0;right:0;background:var(--panel);
+      border-top:1px solid var(--line);display:flex;justify-content:center;
+      padding:8px 4px calc(8px + env(safe-area-inset-bottom));gap:4px
+    }
+    nav button{border:0;background:transparent;text-align:center;flex:1;max-width:150px;font-size:12px}
+    nav button span{display:block;font-size:22px}
+    nav button.active{color:var(--ink);background:var(--bg)}
+    .bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:14px 0}
+    .bar div{height:100%;background:var(--accent);transition:width .25s ease}
+    .options{display:grid;gap:10px;margin:20px 0}
+    .options button{width:100%;min-height:60px}
+    .correct{background:#176341!important;color:white!important;border-color:#176341!important}
+    .wrong{background:#9d303e!important;color:white!important;border-color:#9d303e!important}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .stack{display:grid;gap:12px}
+    .muted{color:var(--muted)}
+    a{color:var(--ink)}
+    [hidden]{display:none!important}
+    label{display:block;margin:12px 0}
+    select{width:100%;margin-top:6px}
+    .notice{border-left:4px solid var(--accent);padding:12px;margin:12px 0;background:var(--panel);border-radius:8px}
+    @media(prefers-reduced-motion:no-preference){button{transition:background .15s,transform .08s}button:active:not(:disabled){transform:scale(.99)}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>🧠 Quiz Master</h1>
+      <button id="lang" aria-label="Change language">SW</button>
+    </header>
+    <div id="app"></div>
+  </main>
+  <nav id="nav"></nav>
+
+<script>
 'use strict';
-const $=id=>document.getElementById(id), key='quiz_master_v1';
-const defaults={lang:'en',theme:'dark',sound:false,best:0,points:0,rounds:0,correct:0,total:0,daily:{}};let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}let data={...defaults,...saved};if(!data.daily||typeof data.daily!=='object')data.daily={};let storageOK=true;function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){storageOK=false}};
-const t=(en,sw)=>data.lang==='sw'?sw:en;const cats=[['general','🌟','General knowledge','Maarifa ya kawaida'],['science','🔬','Science','Sayansi'],['math','➗','Mathematics','Hisabati'],['geo','🌍','Geography','Jiografia'],['tech','💻','Technology','Teknolojia'],['mixed','🎯','Mixed quiz','Mchanganyiko']];
-const bank=[];function add(c,d,en,sw,opts,swopts,ex,sx){bank.push({c,d,en,sw,opts,swopts,ex,sx,id:bank.length})}
-// Correct answer is always first in the source; display order is shuffled.
-add("general",0,"How many days are in a leap year?","Mwaka wenye siku ya ziada una siku ngapi?",["366", "365", "364", "367"],["366", "365", "364", "367"],"February has 29 days in a leap year.","Februari ina siku 29 katika mwaka huo.");
-add("general",1,"How many minutes are in an hour?","Saa moja ina dakika ngapi?",["60", "30", "90", "100"],["60", "30", "90", "100"],"One hour equals 60 minutes.","Saa moja ni dakika 60.");
-add("general",2,"Which instrument has black and white keys?","Chombo gani kina vitufe vyeusi na vyeupe?",["Piano", "Drum", "Trumpet", "Violin"],["Piano", "Ngoma", "Tarumbeta", "Violini"],"A piano uses keys to play notes.","Piano hutumia vitufe kutoa noti.");
-add("general",0,"How many sides does a triangle have?","Pembetatu ina pande ngapi?",["3", "4", "5", "6"],["3", "4", "5", "6"],"A triangle has three sides.","Pembetatu ina pande tatu.");
-add("general",1,"Which month follows June?","Mwezi gani unafuata Juni?",["July", "May", "August", "April"],["Julai", "Mei", "Agosti", "Aprili"],"July is the seventh month.","Julai ni mwezi wa saba.");
-add("general",2,"Which sport uses a shuttlecock?","Mchezo gani hutumia shuttlecock?",["Badminton", "Tennis", "Basketball", "Golf"],["Badminton", "Tenisi", "Mpira wa kikapu", "Gofu"],"Badminton uses a shuttlecock.","Badminton hutumia shuttlecock.");
-add("general",0,"How many pieces does each player start with in chess?","Kila mchezaji huanza na vipande vingapi vya chess?",["16", "12", "20", "8"],["16", "12", "20", "8"],"Each side starts with 16 pieces.","Kila upande huanza na vipande 16.");
-add("general",1,"Which material is made from wood pulp?","Kitu gani hutengenezwa kwa rojo ya mbao?",["Paper", "Glass", "Steel", "Ceramic"],["Karatasi", "Kioo", "Chuma", "Kauri"],"Wood pulp is commonly used to make paper.","Rojo ya mbao hutumika kutengeneza karatasi.");
-add("general",2,"How many years are in a century?","Karne ina miaka mingapi?",["100", "10", "50", "1000"],["100", "10", "50", "1000"],"A century is 100 years.","Karne ni miaka 100.");
-add("general",0,"Which shape has eight sides?","Umbo gani lina pande nane?",["Octagon", "Hexagon", "Pentagon", "Heptagon"],["Octagon", "Hexagon", "Pentagon", "Heptagon"],"An octagon has eight sides.","Octagon ina pande nane.");
-add("science",0,"Which planet is closest to the Sun?","Sayari gani iko karibu zaidi na Jua?",["Mercury", "Venus", "Earth", "Mars"],["Mercury", "Venus", "Dunia", "Mars"],"Mercury has the innermost orbit.","Mercury ina obiti ya ndani zaidi.");
-add("science",1,"Which gas do humans need for respiration?","Binadamu anahitaji gesi gani kwa upumuaji?",["Oxygen", "Helium", "Neon", "Argon"],["Oksijeni", "Heliamu", "Neoni", "Argoni"],"Cells use oxygen in aerobic respiration.","Seli hutumia oksijeni katika upumuaji.");
-add("science",2,"What is the chemical symbol for gold?","Alama ya kikemia ya dhahabu ni ipi?",["Au", "Ag", "Fe", "Cu"],["Au", "Ag", "Fe", "Cu"],"Au is the symbol for gold.","Au ni alama ya dhahabu.");
-add("science",0,"Which organ pumps blood?","Kiungo gani husukuma damu?",["Heart", "Lung", "Kidney", "Stomach"],["Moyo", "Pafu", "Figo", "Tumbo"],"The heart pumps blood.","Moyo husukuma damu.");
-add("science",1,"What is the freezing point of pure water at standard pressure in Celsius?","Maji safi huganda katika nyuzi ngapi Celsius kwa shinikizo la kawaida?",["0", "10", "50", "100"],["0", "10", "50", "100"],"Pure water freezes at 0°C.","Maji safi huganda 0°C.");
-add("science",2,"Which force attracts objects toward Earth?","Nguvu gani huvuta vitu kuelekea Dunia?",["Gravity", "Friction", "Buoyancy", "Tension"],["Mvutano wa graviti", "Msuguano", "Nguvu ya kuelea", "Mvutano wa kamba"],"Gravity attracts masses.","Graviti huvuta vitu vyenye masi.");
-add("science",0,"What is H2O?","H2O ni nini?",["Water", "Oxygen", "Salt", "Hydrogen"],["Maji", "Oksijeni", "Chumvi", "Hidrojeni"],"Water contains hydrogen and oxygen.","Maji yana hidrojeni na oksijeni.");
-add("science",1,"Which planet is the largest in our solar system?","Sayari kubwa zaidi katika mfumo wetu wa Jua ni ipi?",["Jupiter", "Saturn", "Earth", "Neptune"],["Jupiter", "Saturn", "Dunia", "Neptune"],"Jupiter is the largest planet.","Jupiter ndiyo sayari kubwa zaidi.");
-add("science",2,"Which part of a plant usually absorbs water from soil?","Sehemu gani ya mmea kwa kawaida hufyonza maji ardhini?",["Roots", "Flowers", "Fruit", "Leaves"],["Mizizi", "Maua", "Matunda", "Majani"],"Roots absorb water from soil.","Mizizi hufyonza maji ardhini.");
-add("science",0,"What is the unit of electric current?","Kipimo cha mkondo wa umeme ni kipi?",["Ampere", "Volt", "Watt", "Ohm"],["Ampere", "Volt", "Watt", "Ohm"],"Current is measured in amperes.","Mkondo hupimwa kwa ampere.");
-add("geo",0,"What is the capital of Tanzania?","Mji mkuu wa Tanzania ni upi?",["Dodoma", "Dar es Salaam", "Arusha", "Mwanza"],["Dodoma", "Dar es Salaam", "Arusha", "Mwanza"],"Dodoma is the capital of Tanzania.","Dodoma ni mji mkuu wa Tanzania.");
-add("geo",1,"What is the capital of Kenya?","Mji mkuu wa Kenya ni upi?",["Nairobi", "Mombasa", "Kisumu", "Nakuru"],["Nairobi", "Mombasa", "Kisumu", "Nakuru"],"Nairobi is the capital of Kenya.","Nairobi ni mji mkuu wa Kenya.");
-add("geo",2,"What is the capital of Uganda?","Mji mkuu wa Uganda ni upi?",["Kampala", "Jinja", "Gulu", "Entebbe"],["Kampala", "Jinja", "Gulu", "Entebbe"],"Kampala is the capital of Uganda.","Kampala ni mji mkuu wa Uganda.");
-add("geo",0,"What is the capital of Rwanda?","Mji mkuu wa Rwanda ni upi?",["Kigali", "Huye", "Musanze", "Rubavu"],["Kigali", "Huye", "Musanze", "Rubavu"],"Kigali is the capital of Rwanda.","Kigali ni mji mkuu wa Rwanda.");
-add("geo",1,"What is the capital of France?","Mji mkuu wa France ni upi?",["Paris", "Lyon", "Nice", "Marseille"],["Paris", "Lyon", "Nice", "Marseille"],"Paris is the capital of France.","Paris ni mji mkuu wa France.");
-add("geo",2,"What is the capital of Japan?","Mji mkuu wa Japan ni upi?",["Tokyo", "Osaka", "Kyoto", "Nagoya"],["Tokyo", "Osaka", "Kyoto", "Nagoya"],"Tokyo is the capital of Japan.","Tokyo ni mji mkuu wa Japan.");
-add("geo",0,"What is the capital of Egypt?","Mji mkuu wa Egypt ni upi?",["Cairo", "Alexandria", "Luxor", "Aswan"],["Cairo", "Alexandria", "Luxor", "Aswan"],"Cairo is the capital of Egypt.","Cairo ni mji mkuu wa Egypt.");
-add("geo",1,"What is the capital of Ghana?","Mji mkuu wa Ghana ni upi?",["Accra", "Kumasi", "Tamale", "Cape Coast"],["Accra", "Kumasi", "Tamale", "Cape Coast"],"Accra is the capital of Ghana.","Accra ni mji mkuu wa Ghana.");
-add("geo",2,"What is the capital of Nigeria?","Mji mkuu wa Nigeria ni upi?",["Abuja", "Lagos", "Kano", "Ibadan"],["Abuja", "Lagos", "Kano", "Ibadan"],"Abuja is the capital of Nigeria.","Abuja ni mji mkuu wa Nigeria.");
-add("geo",0,"What is the capital of Zambia?","Mji mkuu wa Zambia ni upi?",["Lusaka", "Ndola", "Kitwe", "Livingstone"],["Lusaka", "Ndola", "Kitwe", "Livingstone"],"Lusaka is the capital of Zambia.","Lusaka ni mji mkuu wa Zambia.");
-add("tech",0,"What does CPU stand for?","Kifupi CPU kinamaanisha nini?",["Central Processing Unit", "Computer Power Unit", "Central Print Unit", "Control Program Utility"],["Central Processing Unit", "Computer Power Unit", "Central Print Unit", "Control Program Utility"],"CPU stands for Central Processing Unit.","CPU ni kifupi cha Central Processing Unit.");
-add("tech",1,"What does RAM stand for?","Kifupi RAM kinamaanisha nini?",["Random Access Memory", "Read Access Module", "Rapid Archive Memory", "Remote Audio Mode"],["Random Access Memory", "Read Access Module", "Rapid Archive Memory", "Remote Audio Mode"],"RAM stands for Random Access Memory.","RAM ni kifupi cha Random Access Memory.");
-add("tech",2,"What does HTML stand for?","Kifupi HTML kinamaanisha nini?",["HyperText Markup Language", "High Transfer Machine Language", "Home Tool Markup Link", "HyperText Media Logic"],["HyperText Markup Language", "High Transfer Machine Language", "Home Tool Markup Link", "HyperText Media Logic"],"HTML stands for HyperText Markup Language.","HTML ni kifupi cha HyperText Markup Language.");
-add("tech",0,"What does USB stand for?","Kifupi USB kinamaanisha nini?",["Universal Serial Bus", "Unified System Board", "Universal Storage Block", "User Signal Base"],["Universal Serial Bus", "Unified System Board", "Universal Storage Block", "User Signal Base"],"USB stands for Universal Serial Bus.","USB ni kifupi cha Universal Serial Bus.");
-add("tech",1,"What does URL stand for?","Kifupi URL kinamaanisha nini?",["Uniform Resource Locator", "Universal Read Link", "User Routing Layer", "Unified Remote Login"],["Uniform Resource Locator", "Universal Read Link", "User Routing Layer", "Unified Remote Login"],"URL stands for Uniform Resource Locator.","URL ni kifupi cha Uniform Resource Locator.");
-add("tech",2,"What does PDF stand for?","Kifupi PDF kinamaanisha nini?",["Portable Document Format", "Personal Data Folder", "Printed Digital File", "Public Display Form"],["Portable Document Format", "Personal Data Folder", "Printed Digital File", "Public Display Form"],"PDF stands for Portable Document Format.","PDF ni kifupi cha Portable Document Format.");
-add("tech",0,"What does SSD stand for?","Kifupi SSD kinamaanisha nini?",["Solid State Drive", "Serial Storage Disk", "System Signal Device", "Secure Software Directory"],["Solid State Drive", "Serial Storage Disk", "System Signal Device", "Secure Software Directory"],"SSD stands for Solid State Drive.","SSD ni kifupi cha Solid State Drive.");
-add("tech",1,"What does HTTP stand for?","Kifupi HTTP kinamaanisha nini?",["Hypertext Transfer Protocol", "High Text Transport Program", "Home Tool Transfer Port", "Host Terminal Test Process"],["Hypertext Transfer Protocol", "High Text Transport Program", "Home Tool Transfer Port", "Host Terminal Test Process"],"HTTP stands for Hypertext Transfer Protocol.","HTTP ni kifupi cha Hypertext Transfer Protocol.");
-add("tech",2,"What does DNS stand for?","Kifupi DNS kinamaanisha nini?",["Domain Name System", "Digital Network Storage", "Data Number Service", "Direct Node Signal"],["Domain Name System", "Digital Network Storage", "Data Number Service", "Direct Node Signal"],"DNS stands for Domain Name System.","DNS ni kifupi cha Domain Name System.");
-add("tech",0,"What does GPU stand for?","Kifupi GPU kinamaanisha nini?",["Graphics Processing Unit", "General Power Utility", "Global Program User", "Graphic Print Unit"],["Graphics Processing Unit", "General Power Utility", "Global Program User", "Graphic Print Unit"],"GPU stands for Graphics Processing Unit.","GPU ni kifupi cha Graphics Processing Unit.");
-for(let i=1;i<=260;i++){let d=i%3,a=i+3,b=2+i%11,op=d===0?'+':d===1?'×':'−',v=d===0?a+b:d===1?a*b:a-b;let opts=[v,v+1,v+3,v-2].map(String);add('math',d,`What is ${a} ${op} ${b}?`,`Jibu la ${a} ${op} ${b} ni lipi?`,opts,opts,`${a} ${op} ${b} = ${v}.`,`${a} ${op} ${b} = ${v}.`)}
-let page='home',game=null,timer=null;const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function shuffle(a,r=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}function day(){let n=new Date();return `${n.getFullYear()}-${n.getMonth()+1}-${n.getDate()}`}function seeded(s){let n=0;for(let c of s)n=(Math.imul(n,31)+c.charCodeAt(0))>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}function stop(){clearInterval(timer);timer=null}function go(p){if(game&&page==='play'&&!confirm(t('Leave this round?','Uache raundi hii?')))return;stop();game=null;page=p;render()}
-function render(){document.body.classList.toggle('light',data.theme==='light');document.documentElement.lang=data.lang;$('lang').textContent=t('SW','EN');$('lang').disabled=page==='play';$('nav').hidden=page==='play';$('nav').innerHTML=[['home','⌂',t('Home','Mwanzo')],['stats','▥',t('Statistics','Takwimu')],['settings','⚙',t('Settings','Mipangilio')]].map(([p,i,n])=>`<button class="${page===p?'active':''}" data-go="${p}"><span>${i}</span>${n}</button>`).join('');let h='';if(page==='home'){h=`<div class="panel stats"><div><strong>${data.best}</strong><small>${t('Best score','Rekodi')}</small></div><div><strong>${data.points}</strong><small>${t('Points','Pointi')}</small></div><div><strong>${data.rounds}</strong><small>${t('Rounds','Raundi')}</small></div></div><section class="panel hero"><small style="color:white">${t('DAILY CHALLENGE','CHANGAMOTO YA LEO')}</small><h2>${t('Train your brain!','Noa akili yako!')}</h2><p>${t('10 questions • A new selection every day','Maswali 10 • Uchaguzi mpya kila siku')}</p><button class="primary" data-start="daily">${data.daily[day()]!==undefined?t('Play again','Cheza tena'):t('Play now','Cheza sasa')}</button></section><h2>${t('Choose a category','Chagua kundi')}</h2><label>${t('Difficulty','Ugumu')}<select id="difficulty"><option value="all">${t('All levels','Ngazi zote')}</option>${['Easy','Medium','Hard'].map((x,i)=>`<option value="${i}">${t(x,['Rahisi','Wastani','Ngumu'][i])}</option>`).join('')}</select></label><div class="grid">${cats.map(([c,i,en,sw])=>`<button class="tile" data-start="${c}"><span class="emoji">${i}</span><strong>${t(en,sw)}</strong><small>${t('Start quiz','Anza')}</small></button>`).join('')}</div>`}else if(page==='stats'){h=`<h2>${t('Your statistics','Takwimu zako')}</h2><div class="panel stack"><p>${t('Completed rounds','Raundi zilizokamilika')}: ${data.rounds}</p><p>${t('Correct answers','Majibu sahihi')}: ${data.correct}/${data.total}</p><p>${t('Accuracy','Usahihi')}: ${data.total?Math.round(100*data.correct/data.total):0}%</p><p>${t('Best score','Rekodi')}: ${data.best}/100</p><p>${t('Total points','Jumla ya pointi')}: ${data.points}</p><p>${t('Daily challenges completed','Changamoto zilizokamilika')}: ${Object.keys(data.daily).length}</p></div>`}else if(page==='settings'){h=`<h2>${t('Settings','Mipangilio')}</h2><div class="panel stack"><button id="theme">${t('Theme','Mandhari')}: ${data.theme==='dark'?t('Dark','Giza'):t('Light','Mwanga')}</button><button id="sound">${t('Sound','Sauti')}: ${data.sound?'ON':'OFF'}</button><button data-go="privacy">Privacy Policy / Faragha</button><button id="reset">${t('Reset progress','Futa maendeleo')}</button></div><p>Quiz Master • Version 1.0</p>`}else if(page==='privacy'){h=`<h2>Privacy Policy / Sera ya faragha</h2><div class="panel"><h3>Quiz Master</h3><p>Quiz Master does not require an account, display ads, or use analytics or advertising SDKs in this web version. Quiz scores, preferences and daily progress are stored locally on your device. You can erase them using Reset progress in Settings. The app does not send quiz answers to a server. When the hosted version is loaded, GitHub Pages may process network and request information, such as IP addresses, to deliver and secure the service. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</p><p>Quiz Master haihitaji akaunti, haina matangazo wala SDK za uchambuzi katika toleo hili la wavuti. Pointi, mipangilio na maendeleo huhifadhiwa kwenye kifaa chako. Unaweza kuvifuta kupitia Settings. Majibu hayatumwi kwenye seva. GitHub Pages inaweza kuchakata taarifa za muunganisho kama anwani ya IP ili kutoa na kulinda huduma.</p><p>Contact / Mawasiliano: <span>DEVELOPER_CONTACT_REQUIRED</span></p></div><button data-go="settings">${t('Back','Rudi')}</button>`}else if(page==='result'){h=`<div class="panel hero"><h2>🏆 ${t('Round complete!','Raundi imekamilika!')}</h2><h1>${game.score*10}/${game.q.length*10}</h1><p>${game.score}/${game.q.length} ${t('correct answers','majibu sahihi')}</p></div><div class="stack"><button class="primary" id="again">${t('Play again','Cheza tena')}</button><button data-go="home">${t('Home','Mwanzo')}</button><h2>${t('Review answers','Pitia majibu')}</h2>${game.answers.map((a,i)=>`<div class="panel"><strong>${i+1}. ${esc(t(a.q.en,a.q.sw))}</strong><p>${t('Your answer','Jibu lako')}: ${a.choice<0?t('Time expired','Muda umeisha'):esc(t(a.q.opts[a.choice],a.q.swopts[a.choice]))}</p><p>${t('Correct answer','Jibu sahihi')}: ${esc(t(a.q.opts[0],a.q.swopts[0]))}</p><p>${esc(t(a.q.ex,a.q.sx))}</p></div>`).join('')}</div>`}else if(page==='play'){drawQuestion();return}$('app').innerHTML=h;if(!storageOK)$('app').insertAdjacentHTML('afterbegin',`<p class="notice">${t('Storage unavailable. Progress may not be saved.','Hifadhi haipatikani. Maendeleo yanaweza yasihifadhiwe.')}</p>`)}
-function start(c,d='all'){stop();let pool=bank.filter(q=>(c==='daily'||c==='mixed'||q.c===c)&&(d==='all'||c==='daily'||q.d===Number(d)));let r=c==='daily'?seeded(day()):Math.random;let q;if(c==='daily'||c==='mixed'){q=[];for(let cat of cats.slice(0,5)){q.push(...shuffle(pool.filter(x=>x.c===cat[0]),r).slice(0,2))}q=shuffle(q,r)}else q=shuffle(pool,r).slice(0,10);if(!q.length)return;game={c,d,q,i:0,score:0,answers:[],locked:false,order:[],deadline:0};page='play';nextQuestion()}
-function nextQuestion(){stop();game.locked=false;game.order=shuffle([0,1,2,3]);game.deadline=Date.now()+30000;render();timer=setInterval(tick,200);tick()}
-function tick(){if(!game||game.locked)return;let n=Math.max(0,Math.ceil((game.deadline-Date.now())/1000));if($('clock'))$('clock').textContent=n+'s';if(n===0)answer(-1)}
-function drawQuestion(){let q=game.q[game.i];$('app').innerHTML=`<div class="row"><button data-go="home">← ${t('Exit','Toka')}</button><strong id="clock">30s</strong></div><div class="bar"><div style="width:${100*(game.i+1)/game.q.length}%"></div></div><p>${t('Question','Swali')} ${game.i+1}/${game.q.length} · ${game.score*10} ${t('points','pointi')}</p><div class="panel"><h2>${esc(t(q.en,q.sw))}</h2></div><div class="options">${game.order.map((v,i)=>`<button data-answer="${v}">${'ABCD'[i]}. ${esc(t(q.opts[v],q.swopts[v]))}</button>`).join('')}</div><div id="feedback" aria-live="polite"></div><button id="next" class="primary" hidden>${game.i===game.q.length-1?t('See results','Ona matokeo'):t('Next question','Swali linalofuata')}</button>`}
-let audio;function beep(ok){if(!data.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=ok?660:220;g.gain.value=.05;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.15)}catch(e){}}
-function answer(v){if(!game||game.locked)return;if(Date.now()>=game.deadline)v=-1;game.locked=true;stop();let q=game.q[game.i];if(v===0)game.score++;game.answers.push({q,choice:v});document.querySelectorAll('[data-answer]').forEach(b=>{b.disabled=true;if(+b.dataset.answer===0)b.classList.add('correct');else if(+b.dataset.answer===v)b.classList.add('wrong')});$('feedback').innerHTML=`<div class="notice"><strong>${v===0?t('Correct!','Sahihi!'):v===-1?t('Time expired','Muda umeisha'):t('Not quite','Si sahihi')}</strong><p>${esc(t(q.ex,q.sx))}</p></div>`;$('next').hidden=false;beep(v===0)}
-function advance(){if(!game||!game.locked)return;if(++game.i<game.q.length){nextQuestion();return}stop();let score=game.score*10;data.best=Math.max(data.best,Math.round(100*game.score/game.q.length));data.points+=score;data.rounds++;data.correct+=game.score;data.total+=game.q.length;if(game.c==='daily')data.daily[day()]=Math.max(data.daily[day()]||0,score);save();page='result';render()}
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.go){if(b.dataset.go==='privacy'){location.hash='privacy';return}if(location.hash)history.replaceState(null,'',location.pathname+location.search);go(b.dataset.go)}else if(b.dataset.start)start(b.dataset.start,$('difficulty')?.value||'all');else if(b.dataset.answer!==undefined)answer(+b.dataset.answer);else if(b.id==='next')advance();else if(b.id==='again')start(game.c,game.d);else if(b.id==='lang'){data.lang=t('sw','en');save();render()}else if(b.id==='theme'){data.theme=data.theme==='dark'?'light':'dark';save();render()}else if(b.id==='sound'){data.sound=!data.sound;save();render();beep(true)}else if(b.id==='reset'&&confirm(t('Erase all quiz progress?','Futa maendeleo yote?'))){data={...defaults,lang:data.lang,theme:data.theme,daily:{}};save();render()}});window.addEventListener('hashchange',()=>{if(location.hash==='#privacy'){stop();game=null;page='privacy';render()}else if(page==='privacy')go('settings')});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&page==='play')tick()});if(location.hash==='#privacy')page='privacy';render();
-</script></body></html>
+const $=id=>document.getElementById(id);
+const key='quiz_master_v1';
+// Badilisha barua pepe hii iwe barua pepe yako halali ya Play Console
+const DEV_EMAIL='support@yourappdomain.com';
+
+const defaults={lang:'en',theme:'dark',sound:false,best:0,points:0,rounds:0,correct:0,total:0,daily:{}};
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
+let data={...defaults,...saved};
+if(!data.daily||typeof data.daily!=='object')data.daily={};
+let storageOK=true;
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){storageOK=false}}
+
+const t=(en,sw)=>data.lang==='sw'?sw:en;
+const cats=[
+  ['general','🌟','General knowledge','Maarifa ya kawaida'],
+  ['science','🔬','Science','Sayansi'],
+  ['math','➗','Mathematics','Hisabati'],
+  ['geo','🌍','Geography','Jiografia'],
+  ['tech','💻','Technology','Teknolojia'],
+  ['mixed','🎯','Mixed quiz','Mchanganyiko']
+];
+
+const bank=[];
+function add(c,d,en,sw,opts,swopts,ex,sx){
+  bank.push({c,d,en,sw,opts,swopts,ex,sx,id:bank.length});
+}
+
+// Correct answer is always index 0 in the source; display order is shuffled.
+add("general",0,"How many days are in a leap year?","Mwaka wenye siku ya ziada una siku ngapi?",["366","365","364","367"],["366","365","364","367"],"February has 29 days in a leap year.","Februari ina siku 29 katika mwaka huo.");
+add("general",1,"How many minutes are in an hour?","Saa moja ina dakika ngapi?",["60","30","90","100"],["60","30","90","100"],"One hour equals 60 minutes.","Saa moja ni dakika 60.");
+add("general",2,"Which instrument has black and white keys?","Chombo gani kina vitufe vyeusi na vyeupe?",["Piano","Drum","Trumpet","Violin"],["Piano","Ngoma","Tarumbeta","Violini"],"A piano uses keys to play notes.","Piano hutumia vitufe kutoa noti.");
+add("general",0,"How many sides does a triangle have?","Pembetatu ina pande ngapi?",["3","4","5","6"],["3","4","5","6"],"A triangle has three sides.","Pembetatu ina pande tatu.");
+add("general",1,"Which month follows June?","Mwezi gani unafuata Juni?",["July","May","August","April"],["Julai","Mei","Agosti","Aprili"],"July is the seventh month.","Julai ni mwezi wa saba.");
+add("general",2,"Which sport uses a shuttlecock?","Mchezo gani hutumia shuttlecock?",["Badminton","Tennis","Basketball","Golf"],["Badminton","Tenisi","Mpira wa kikapu","Gofu"],"Badminton uses a shuttlecock.","Badminton hutumia shuttlecock.");
+add("general",0,"How many pieces does each player start with in chess?","Kila mchezaji huanza na vipande vingapi vya chess?",["16","12","20","8"],["16","12","20","8"],"Each side starts with 16 pieces.","Kila upande huanza na vipande 16.");
+add("general",1,"Which material is made from wood pulp?","Kitu gani hutengenezwa kwa rojo ya mbao?",["Paper","Glass","Steel","Ceramic"],["Karatasi","Kioo","Chuma","Kauri"],"Wood pulp is commonly used to make paper.","Rojo ya mbao hutumika kutengeneza karatasi.");
+add("general",2,"How many years are in a century?","Karne ina miaka mingapi?",["100","10","50","1000"],["100","10","50","1000"],"A century is 100 years.","Karne ni miaka 100.");
+add("general",0,"Which shape has eight sides?","Umbo gani lina pande nane?",["Octagon","Hexagon","Pentagon","Heptagon"],["Octagon","Hexagon","Pentagon","Heptagon"],"An octagon has eight sides.","Octagon ina pande nane.");
+
+add("science",0,"Which planet is closest to the Sun?","Sayari gani iko karibu zaidi na Jua?",["Mercury","Venus","Earth","Mars"],["Mercury","Venus","Dunia","Mars"],"Mercury has the innermost orbit.","Mercury ina obiti ya ndani zaidi.");
+add("science",1,"Which gas do humans need for respiration?","Binadamu anahitaji gesi gani kwa upumuaji?",["Oxygen","Helium","Neon","Argon"],["Oksijeni","Heliamu","Neoni","Argoni"],"Cells use oxygen in aerobic respiration.","Seli hutumia oksijeni katika upumuaji.");
+add("science",2,"What is the chemical symbol for gold?","Alama ya kikemia ya dhahabu ni ipi?",["Au","Ag","Fe","Cu"],["Au","Ag","Fe","Cu"],"Au is the symbol for gold.","Au ni alama ya dhahabu.");
+add("science",0,"Which organ pumps blood?","Kiungo gani husukuma damu?",["Heart","Lung","Kidney","Stomach"],["Moyo","Pafu","Figo","Tumbo"],"The heart pumps blood.","Moyo husukuma damu.");
+add("science",1,"What is the freezing point of pure water at standard pressure in Celsius?","Maji safi huganda katika nyuzi ngapi Celsius kwa shinikizo la kawaida?",["0","10","50","100"],["0","10","50","100"],"Pure water freezes at 0°C.","Maji safi huganda 0°C.");
+add("science",2,"Which force attracts objects toward Earth?","Nguvu gani huvuta vitu kuelekea Dunia?",["Gravity","Friction","Buoyancy","Tension"],["Mvutano wa graviti","Msuguano","Nguvu ya kuelea","Mvutano wa kamba"],"Gravity attracts masses.","Graviti huvuta vitu vyenye masi.");
+add("science",0,"What is H2O?","H2O ni nini?",["Water","Oxygen","Salt","Hydrogen"],["Maji","Oksijeni","Chumvi","Hidrojeni"],"Water contains hydrogen and oxygen.","Maji yana hidrojeni na oksijeni.");
+add("science",1,"Which planet is the largest in our solar system?","Sayari kubwa zaidi katika mfumo wetu wa Jua ni ipi?",["Jupiter","Saturn","Earth","Neptune"],["Jupiter","Saturn","Dunia","Neptune"],"Jupiter is the largest planet.","Jupiter ndiyo sayari kubwa zaidi.");
+add("science",2,"Which part of a plant usually absorbs water from soil?","Sehemu gani ya mmea kwa kawaida hufyonza maji ardhini?",["Roots","Flowers","Fruit","Leaves"],["Mizizi","Maua","Matunda","Majani"],"Roots absorb water from soil.","Mizizi hufyonza maji ardhini.");
+add("science",0,"What is the unit of electric current?","Kipimo cha mkondo wa umeme ni kipi?",["Ampere","Volt","Watt","Ohm"],["Ampere","Volt","Watt","Ohm"],"Current is measured in amperes.","Mkondo hupimwa kwa ampere.");
+
+add("geo",0,"What is the capital of Tanzania?","Mji mkuu wa Tanzania ni upi?",["Dodoma","Dar es Salaam","Arusha","Mwanza"],["Dodoma","Dar es Salaam","Arusha","Mwanza"],"Dodoma is the capital of Tanzania.","Dodoma ni mji mkuu wa Tanzania.");
+add("geo",1,"What is the capital of Kenya?","Mji mkuu wa Kenya ni upi?",["Nairobi","Mombasa","Kisumu","Nakuru"],["Nairobi","Mombasa","Kisumu","Nakuru"],"Nairobi is the capital of Kenya.","Nairobi ni mji mkuu wa Kenya.");
+add("geo",2,"What is the capital of Uganda?","Mji mkuu wa Uganda ni upi?",["Kampala","Jinja","Gulu","Entebbe"],["Kampala","Jinja","Gulu","Entebbe"],"Kampala is the capital of Uganda.","Kampala ni mji mkuu wa Uganda.");
+add("geo",0,"What is the capital of Rwanda?","Mji mkuu wa Rwanda ni upi?",["Kigali","Huye","Musanze","Rubavu"],["Kigali","Huye","Musanze","Rubavu"],"Kigali is the capital of Rwanda.","Kigali ni mji mkuu wa Rwanda.");
+add("geo",1,"What is the capital of France?","Mji mkuu wa France ni upi?",["Paris","Lyon","Nice","Marseille"],["Paris","Lyon","Nice","Marseille"],"Paris is the capital of France.","Paris ni mji mkuu wa France.");
+add("geo",2,"What is the capital of Japan?","Mji mkuu wa Japan ni upi?",["Tokyo","Osaka","Kyoto","Nagoya"],["Tokyo","Osaka","Kyoto","Nagoya"],"Tokyo is the capital of Japan.","Tokyo ni mji mkuu wa Japan.");
+add("geo",0,"What is the capital of Egypt?","Mji mkuu wa Egypt ni upi?",["Cairo","Alexandria","Luxor","Aswan"],["Cairo","Alexandria","Luxor","Aswan"],"Cairo is the capital of Egypt.","Cairo ni mji mkuu wa Egypt.");
+add("geo",1,"What is the capital of Ghana?","Mji mkuu wa Ghana ni upi?",["Accra","Kumasi","Tamale","Cape Coast"],["Accra","Kumasi","Tamale","Cape Coast"],"Accra is the capital of Ghana.","Accra ni mji mkuu wa Ghana.");
+add("geo",2,"What is the capital of Nigeria?","Mji mkuu wa Nigeria ni upi?",["Abuja","Lagos","Kano","Ibadan"],["Abuja","Lagos","Kano","Ibadan"],"Abuja is the capital of Nigeria.","Abuja ni mji mkuu wa Nigeria.");
+add("geo",0,"What is the capital of Zambia?","Mji mkuu wa Zambia ni upi?",["Lusaka","Ndola","Kitwe","Livingstone"],["Lusaka","Ndola","Kitwe","Livingstone"],"Lusaka is the capital of Zambia.","Lusaka ni mji mkuu wa Zambia.");
+
+add("tech",0,"What does CPU stand for?","Kifupi CPU kinamaanisha nini?",["Central Processing Unit","Computer Power Unit","Central Print Unit","Control Program Utility"],["Central Processing Unit","Computer Power Unit","Central Print Unit","Control Program Utility"],"CPU stands for Central Processing Unit.","CPU ni kifupi cha Central Processing Unit.");
+add("tech",1,"What does RAM stand for?","Kifupi RAM kinamaanisha nini?",["Random Access Memory","Read Access Module","Rapid Archive Memory","Remote Audio Mode"],["Random Access Memory","Read Access Module","Rapid Archive Memory","Remote Audio Mode"],"RAM stands for Random Access Memory.","RAM ni kifupi cha Random Access Memory.");
+add("tech",2,"What does HTML stand for?","Kifupi HTML kinamaanisha nini?",["HyperText Markup Language","High Transfer Machine Language","Home Tool Markup Link","HyperText Media Logic"],["HyperText Markup Language","High Transfer Machine Language","Home Tool Markup Link","HyperText Media Logic"],"HTML stands for HyperText Markup Language.","HTML ni kifupi cha HyperText Markup Language.");
+add("tech",0,"What does USB stand for?","Kifupi USB kinamaanisha nini?",["Universal Serial Bus","Unified System Board","Universal Storage Block","User Signal Base"],["Universal Serial Bus","Unified System Board","Universal Storage Block","User Signal Base"],"USB stands for Universal Serial Bus.","USB ni kifupi cha Universal Serial Bus.");
+add("tech",1,"What does URL stand for?","Kifupi URL kinamaanisha nini?",["Uniform Resource Locator","Universal Read Link","User Routing Layer","Unified Remote Login"],["Uniform Resource Locator","Universal Read Link","User Routing Layer","Unified Remote Login"],"URL stands for Uniform Resource Locator.","URL ni kifupi cha Uniform Resource Locator.");
+add("tech",2,"What does PDF stand for?","Kifupi PDF kinamaanisha nini?",["Portable Document Format","Personal Data Folder","Printed Digital File","Public Display Form"],["Portable Document Format","Personal Data Folder","Printed Digital File","Public Display Form"],"PDF stands for Portable Document Format.","PDF ni kifupi cha Portable Document Format.");
+add("tech",0,"What does SSD stand for?","Kifupi SSD kinamaanisha nini?",["Solid State Drive","Serial Storage Disk","System Signal Device","Secure Software Directory"],["Solid State Drive","Serial Storage Disk","System Signal Device","Secure Software Directory"],"SSD stands for Solid State Drive.","SSD ni kifupi cha Solid State Drive.");
+add("tech",1,"What does HTTP stand for?","Kifupi HTTP kinamaanisha nini?",["Hypertext Transfer Protocol","High Text Transport Program","Home Tool Transfer Port","Host Terminal Test Process"],["Hypertext Transfer Protocol","High Text Transport Program","Home Tool Transfer Port","Host Terminal Test Process"],"HTTP stands for Hypertext Transfer Protocol.","HTTP ni kifupi cha Hypertext Transfer Protocol.");
+add("tech",2,"What does DNS stand for?","Kifupi DNS kinamaanisha nini?",["Domain Name System","Digital Network Storage","Data Number Service","Direct Node Signal"],["Domain Name System","Digital Network Storage","Data Number Service","Direct Node Signal"],"DNS stands for Domain Name System.","DNS ni kifupi cha Domain Name System.");
+add("tech",0,"What does GPU stand for?","Kifupi GPU kinamaanisha nini?",["Graphics Processing Unit","General Power Utility","Global Program User","Graphic Print Unit"],["Graphics Processing Unit","General Power Utility","Global Program User","Graphic Print Unit"],"GPU stands for Graphics Processing Unit.","GPU ni kifupi cha Graphics Processing Unit.");
+
+// Unique, well-balanced math options using Set
+function mathOptions(v,d){
+  const s=new Set([v]);
+  const offsets=d===1?[2,-2,4,-4,5,-5,10,-10]:[1,-1,2,-2,3,-3,4,-4,5,-5];
+  let idx=Math.abs(v)%offsets.length;
+  while(s.size<4){
+    const cand=v+offsets[idx%offsets.length];
+    if(cand!==v)s.add(cand);
+    idx++;
+  }
+  return [...s].map(String);
+}
+
+for(let i=1;i<=260;i++){
+  let d=i%3,
+      a=i+3,
+      b=2+(i%11),
+      op=d===0?'+':d===1?'×':'−',
+      v=d===0?a+b:d===1?a*b:a-b;
+  let opts=mathOptions(v,d);
+  add('math',d,`What is ${a} ${op} ${b}?`,`Jibu la ${a} ${op} ${b} ni lipi?`,opts,opts,`${a} ${op} ${b} = ${v}.`,`${a} ${op} ${b} = ${v}.`);
+}
+
+let page='home',game=null,timer=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a,r=Math.random){
+  a=[...a];
+  for(let i=a.length-1;i>0;i--){
+    let j=Math.floor(r()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function day(){let n=new Date();return `${n.getFullYear()}-${n.getMonth()+1}-${n.getDate()}`}
+function seeded(s){
+  let n=0;
+  for(let c of s)n=(Math.imul(n,31)+c.charCodeAt(0))>>>0;
+  return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
+}
+function stop(){clearInterval(timer);timer=null}
+function go(p){
+  if(game&&page==='play'&&!confirm(t('Leave this round?','Uache raundi hii?')))return;
+  stop();game=null;page=p;render();
+}
+
+function render(){
+  document.body.classList.toggle('light',data.theme==='light');
+  document.documentElement.lang=data.lang;
+  $('lang').textContent=t('SW','EN');
+  $('lang').disabled=page==='play';
+  $('nav').hidden=page==='play';
+  $('nav').innerHTML=[
+    ['home','⌂',t('Home','Mwanzo')],
+    ['stats','▥',t('Statistics','Takwimu')],
+    ['settings','⚙',t('Settings','Mipangilio')]
+  ].map(([p,i,n])=>`<button class="${page===p?'active':''}" data-go="${p}"><span>${i}</span>${n}</button>`).join('');
+
+  let h='';
+  if(page==='home'){
+    h=`<div class="panel stats">
+        <div><strong>${data.best}%</strong><small>${t('Best accuracy','Rekodi (%)')}</small></div>
+        <div><strong>${data.points}</strong><small>${t('Points','Pointi')}</small></div>
+        <div><strong>${data.rounds}</strong><small>${t('Rounds','Raundi')}</small></div>
+      </div>
+      <section class="panel hero">
+        <small style="color:white">${t('DAILY CHALLENGE • ALL LEVELS','CHANGAMOTO YA LEO • NGAZI ZOTE')}</small>
+        <h2>${t('Train your brain!','Noa akili yako!')}</h2>
+        <p>${t('10 questions • A new selection every day','Maswali 10 • Uchaguzi mpya kila siku')}</p>
+        <button class="primary" data-start="daily">${data.daily[day()]!==undefined?t('Play again','Cheza tena'):t('Play now','Cheza sasa')}</button>
+      </section>
+      <h2>${t('Choose a category','Chagua kundi')}</h2>
+      <label>${t('Difficulty (for categories below)','Ugumu (kwa makundi ya chini)')}
+        <select id="difficulty">
+          <option value="all">${t('All levels','Ngazi zote')}</option>
+          ${['Easy','Medium','Hard'].map((x,i)=>`<option value="${i}">${t(x,['Rahisi','Wastani','Ngumu'][i])}</option>`).join('')}
+        </select>
+      </label>
+      <div class="grid">
+        ${cats.map(([c,i,en,sw])=>`<button class="tile" data-start="${c}"><span class="emoji">${i}</span><strong>${t(en,sw)}</strong><small>${t('Start quiz','Anza')}</small></button>`).join('')}
+      </div>`;
+  }else if(page==='stats'){
+    const acc=data.total?Math.round(100*data.correct/data.total):0;
+    h=`<h2>${t('Your statistics','Takwimu zako')}</h2>
+      <div class="panel stack">
+        <p>${t('Completed rounds','Raundi zilizokamilika')}: <strong>${data.rounds}</strong></p>
+        <p>${t('Correct answers','Majibu sahihi')}: <strong>${data.correct}/${data.total}</strong></p>
+        <p>${t('Overall accuracy','Usahihi wa jumla')}: <strong>${acc}%</strong></p>
+        <p>${t('Best round accuracy','Rekodi bora ya raundi')}: <strong>${data.best}%</strong></p>
+        <p>${t('Total points','Jumla ya pointi')}: <strong>${data.points}</strong></p>
+        <p>${t('Daily challenges completed','Changamoto zilizokamilika')}: <strong>${Object.keys(data.daily).length}</strong></p>
+      </div>`;
+  }else if(page==='settings'){
+    h=`<h2>${t('Settings','Mipangilio')}</h2>
+      <div class="panel stack">
+        <button id="theme">${t('Theme','Mandhari')}: ${data.theme==='dark'?t('Dark','Giza'):t('Light','Mwanga')}</button>
+        <button id="sound">${t('Sound','Sauti')}: ${data.sound?'ON':'OFF'}</button>
+        <button data-go="privacy">Privacy Policy / Faragha</button>
+        <button id="reset">${t('Reset progress','Futa maendeleo')}</button>
+      </div>
+      <p>Quiz Master • Version 1.1</p>`;
+  }else if(page==='privacy'){
+    h=`<h2>Privacy Policy / Sera ya faragha</h2>
+      <div class="panel">
+        <h3>Quiz Master</h3>
+        <p>Quiz Master does not require an account, display ads, or use analytics or advertising SDKs in this web version. Quiz scores, preferences and daily progress are stored locally on your device. You can erase them using Reset progress in Settings. The app does not send quiz answers to a server. When the hosted version is loaded, GitHub Pages may process network and request information, such as IP addresses, to deliver and secure the service. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a>.</p>
+        <p>Quiz Master haihitaji akaunti, haina matangazo wala SDK za uchambuzi katika toleo hili la wavuti. Pointi, mipangilio na maendeleo huhifadhiwa kwenye kifaa chako. Unaweza kuvifuta kupitia Settings. Majibu hayatumwi kwenye seva. GitHub Pages inaweza kuchakata taarifa za muunganisho kama anwani ya IP ili kutoa na kulinda huduma.</p>
+        <p>Contact / Mawasiliano: <a href="mailto:${esc(DEV_EMAIL)}">${esc(DEV_EMAIL)}</a></p>
+      </div>
+      <button data-go="settings">${t('Back','Rudi')}</button>`;
+  }else if(page==='result'){
+    h=`<div class="panel hero">
+        <h2>🏆 ${t('Round complete!','Raundi imekamilika!')}</h2>
+        <h1>${game.score*10}/${game.q.length*10}</h1>
+        <p>${game.score}/${game.q.length} ${t('correct answers','majibu sahihi')} (${Math.round(100*game.score/game.q.length)}%)</p>
+      </div>
+      <div class="stack">
+        <button class="primary" id="again">${t('Play again','Cheza tena')}</button>
+        <button data-go="home">${t('Home','Mwanzo')}</button>
+        <h2>${t('Review answers','Pitia majibu')}</h2>
+        ${game.answers.map((a,i)=>`<div class="panel">
+          <strong>${i+1}. ${esc(t(a.q.en,a.q.sw))}</strong>
+          <p>${t('Your answer','Jibu lako')}: ${a.choice<0?t('Time expired','Muda umeisha'):esc(t(a.q.opts[a.choice],a.q.swopts[a.choice]))}</p>
+          <p>${t('Correct answer','Jibu sahihi')}: ${esc(t(a.q.opts[0],a.q.swopts[0]))}</p>
+          <p>${esc(t(a.q.ex,a.q.sx))}</p>
+        </div>`).join('')}
+      </div>`;
+  }else if(page==='play'){
+    drawQuestion();
+    return;
+  }
+
+  $('app').innerHTML=h;
+  if(!storageOK){
+    $('app').insertAdjacentHTML('afterbegin',`<p class="notice">${t('Storage unavailable. Progress may not be saved.','Hifadhi haipatikani. Maendeleo yanaweza yasihifadhiwe.')}</p>`);
+  }
+}
+
+function start(c,d='all'){
+  stop();
+  let pool=bank.filter(q=>(c==='daily'||c==='mixed'||q.c===c)&&(d==='all'||c==='daily'||q.d===Number(d)));
+  let r=c==='daily'?seeded(day()):Math.random;
+  let q;
+  if(c==='daily'||c==='mixed'){
+    q=[];
+    for(let cat of cats.slice(0,5)){
+      q.push(...shuffle(pool.filter(x=>x.c===cat[0]),r).slice(0,2));
+    }
+    q=shuffle(q,r);
+  }else{
+    q=shuffle(pool,r).slice(0,10);
+  }
+  if(!q.length)return;
+  game={c,d,q,i:0,score:0,answers:[],locked:false,order:[],deadline:0};
+  page='play';
+  nextQuestion();
+}
+
+function nextQuestion(){
+  stop();
+  game.locked=false;
+  game.order=shuffle([0,1,2,3]);
+  game.deadline=Date.now()+30000;
+  render();
+  timer=setInterval(tick,200);
+  tick();
+}
+
+function tick(){
+  if(!game||game.locked)return;
+  let n=Math.max(0,Math.ceil((game.deadline-Date.now())/1000));
+  if($('clock'))$('clock').textContent=n+'s';
+  if(n===0)answer(-1);
+}
+
+function drawQuestion(){
+  let q=game.q[game.i];
+  $('app').innerHTML=`
+    <div class="row">
+      <button data-go="home">← ${t('Exit','Toka')}</button>
+      <strong id="clock">30s</strong>
+    </div>
+    <div class="bar"><div style="width:${100*(game.i+1)/game.q.length}%"></div></div>
+    <p>${t('Question','Swali')} ${game.i+1}/${game.q.length} · ${game.score*10} ${t('points','pointi')}</p>
+    <div class="panel"><h2>${esc(t(q.en,q.sw))}</h2></div>
+    <div class="options">
+      ${game.order.map((v,i)=>`<button data-answer="${v}">${'ABCD'[i]}. ${esc(t(q.opts[v],q.swopts[v]))}</button>`).join('')}
+    </div>
+    <div id="feedback" aria-live="polite"></div>
+    <button id="next" class="primary" hidden>${game.i===game.q.length-1?t('See results','Ona matokeo'):t('Next question','Swali linalofuata')}</button>`;
+}
+
+let audio;
+function beep(ok){
+  if(!data.sound)return;
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    audio.resume();
+    let o=audio.createOscillator(),g=audio.createGain();
+    o.frequency.value=ok?660:220;
+    g.gain.value=.05;
+    o.connect(g);g.connect(audio.destination);
+    o.start();o.stop(audio.currentTime+.15);
+  }catch(e){}
+}
+
+function answer(v){
+  if(!game||game.locked)return;
+  if(Date.now()>=game.deadline)v=-1;
+  game.locked=true;
+  stop();
+  let q=game.q[game.i];
+  const ok=v===0;
+  if(ok)game.score++;
+  game.answers.push({q,choice:v});
+  document.querySelectorAll('[data-answer]').forEach(b=>{
+    b.disabled=true;
+    if(+b.dataset.answer===0)b.classList.add('correct');
+    else if(+b.dataset.answer===v)b.classList.add('wrong');
+  });
+  $('feedback').innerHTML=`<div class="notice"><strong>${ok?t('Correct!','Sahihi!'):v===-1?t('Time expired','Muda umeisha'):t('Not quite','Si sahihi')}</strong><p>${esc(t(q.ex,q.sx))}</p></div>`;
+  $('next').hidden=false;
+  beep(ok);
+  if(navigator.vibrate)navigator.vibrate(ok?25:[40,30,40]);
+}
+
+function advance(){
+  if(!game||!game.locked)return;
+  if(++game.i<game.q.length){nextQuestion();return}
+  stop();
+  let score=game.score*10;
+  data.best=Math.max(data.best,Math.round(100*game.score/game.q.length));
+  data.points+=score;
+  data.rounds++;
+  data.correct+=game.score;
+  data.total+=game.q.length;
+  if(game.c==='daily')data.daily[day()]=Math.max(data.daily[day()]||0,score);
+  save();
+  page='result';
+  render();
+}
+
+document.addEventListener('click',e=>{
+  let b=e.target.closest('button');
+  if(!b||b.disabled)return;
+  if(b.dataset.go){
+    if(b.dataset.go==='privacy'){
+      location.hash='privacy';
+      return;
+    }
+    if(location.hash==='#privacy')history.replaceState(null,'',location.pathname+location.search);
+    go(b.dataset.go);
+  }else if(b.dataset.start){
+    start(b.dataset.start,$('difficulty')?.value||'all');
+  }else if(b.dataset.answer!==undefined){
+    answer(+b.dataset.answer);
+  }else if(b.id==='next'){
+    advance();
+  }else if(b.id==='again'){
+    start(game.c,game.d);
+  }else if(b.id==='lang'){
+    data.lang=t('sw','en');save();render();
+  }else if(b.id==='theme'){
+    data.theme=data.theme==='dark'?'light':'dark';save();render();
+  }else if(b.id==='sound'){
+    data.sound=!data.sound;save();render();beep(true);
+  }else if(b.id==='reset'&&confirm(t('Erase all quiz progress?','Futa maendeleo yote?'))){
+    data={...defaults,lang:data.lang,theme:data.theme,daily:{}};save();render();
+  }
+});
+
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#privacy'){
+    stop();game=null;page='privacy';render();
+  }else if(page==='privacy'){
+    page='settings';render();
+  }
+});
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&page==='play')tick()});
+if(location.hash==='#privacy')page='privacy';
+render();
+</script>
+</body>
+</html>
